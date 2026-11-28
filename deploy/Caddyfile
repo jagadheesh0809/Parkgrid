@@ -1,0 +1,4 @@
+{$PARKGRID_DOMAIN} {
+  encode zstd gzip
+  reverse_proxy api-gateway:8080
+}

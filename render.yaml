@@ -1,0 +1,197 @@
+envVarGroups:
+  - name: parkgrid-jwt
+    envVars:
+      - key: PARKGRID_JWT_SECRET
+        generateValue: true
+
+services:
+  - type: web
+    name: parkgrid-eureka
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./eureka-server/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xms64m -Xmx256m -XX:+UseContainerSupport"
+
+  - type: web
+    name: parkgrid-auth
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./auth-service/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xms64m -Xmx256m -XX:+UseContainerSupport"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: parkgrid-db
+          property: connectionString
+      - key: DB_USERNAME
+        fromDatabase:
+          name: parkgrid-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: parkgrid-db
+          property: password
+      - key: EUREKA_SERVER_URL
+        fromService:
+          name: parkgrid-eureka
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+        value: "false"
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - fromGroup: parkgrid-jwt
+
+  - type: web
+    name: parkgrid-parking
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./parking-service/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xms64m -Xmx256m -XX:+UseContainerSupport"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: parkgrid-db
+          property: connectionString
+      - key: DB_USERNAME
+        fromDatabase:
+          name: parkgrid-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: parkgrid-db
+          property: password
+      - key: EUREKA_SERVER_URL
+        fromService:
+          name: parkgrid-eureka
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+        value: "false"
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - fromGroup: parkgrid-jwt
+
+  - type: web
+    name: parkgrid-billing
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./billing-service/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xms64m -Xmx256m -XX:+UseContainerSupport"
+      - key: EUREKA_SERVER_URL
+        fromService:
+          name: parkgrid-eureka
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+        value: "false"
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+
+  - type: web
+    name: parkgrid-booking
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./booking-service/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xms64m -Xmx256m -XX:+UseContainerSupport"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: parkgrid-db
+          property: connectionString
+      - key: DB_USERNAME
+        fromDatabase:
+          name: parkgrid-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: parkgrid-db
+          property: password
+      - key: EUREKA_SERVER_URL
+        fromService:
+          name: parkgrid-eureka
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+        value: "false"
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+      - fromGroup: parkgrid-jwt
+
+  - type: web
+    name: parkgrid-gateway
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./api-gateway/Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xms64m -Xmx256m -XX:+UseContainerSupport"
+      - key: EUREKA_SERVER_URL
+        fromService:
+          name: parkgrid-eureka
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: EUREKA_INSTANCE_PREFER_IP_ADDRESS
+        value: "false"
+      - key: EUREKA_INSTANCE_SECURE_PORT_ENABLED
+        value: "true"
+      - key: EUREKA_INSTANCE_SECURE_PORT
+        value: "443"
+      - key: EUREKA_INSTANCE_NON_SECURE_PORT_ENABLED
+        value: "false"
+
+databases:
+  - name: parkgrid-db
+    databaseName: parkgrid
+    user: parkgrid
+    region: singapore
+    plan: free
+    ipAllowList: []
